@@ -1,0 +1,24 @@
+name: Simulation checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - run: python -m compileall -q custom_components smarter_reborn
+      - run: docker compose config --quiet
+      - run: docker compose -f compose.mqtt.yaml config --quiet
+        env:
+          SR_HOST: broker.invalid
+          SR_USER_FILE: /tmp/fixture-user
+          SR_PASSWORD_FILE: /tmp/fixture-password
+      - run: docker build -t sr-test .
+      - run: docker run --rm --network none --entrypoint python sr-test -B -m smarter_reborn

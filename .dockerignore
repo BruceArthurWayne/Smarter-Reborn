@@ -1,0 +1,4 @@
+**
+!smarter_reborn/
+!smarter_reborn/*.py
+smarter_reborn/__pycache__/

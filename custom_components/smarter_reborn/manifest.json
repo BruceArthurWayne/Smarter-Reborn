@@ -1,0 +1,16 @@
+{
+  "domain": "smarter_reborn",
+  "name": "Smarter Reborn Simulator",
+  "codeowners": [
+    "@BruceArthurWayne"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "mqtt"
+  ],
+  "documentation": "https://github.com/BruceArthurWayne/Smarter-Reborn",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "requirements": [],
+  "version": "0.1.0"
+}

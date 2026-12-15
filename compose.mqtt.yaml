@@ -1,0 +1,18 @@
+services:
+  publisher:
+    build: .
+    command: ["--mqtt", "--loop"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      SR_HOST: ${SR_HOST:?Set test broker hostname}
+      SR_PORT: ${SR_PORT:-8883}
+      SR_USER_FILE: /run/secrets/user
+      SR_PASSWORD_FILE: /run/secrets/password
+    secrets: [user, password]
+secrets:
+  user:
+    file: ${SR_USER_FILE:?Set username file path}
+  password:
+    file: ${SR_PASSWORD_FILE:?Set password file path}

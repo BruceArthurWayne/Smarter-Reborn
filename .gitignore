@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.env*
+.venv/
+secrets/
+*.pem
+*.key
+*.log
+*.pcap*
+*.har
+*.zip

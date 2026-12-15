@@ -1,0 +1,11 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add simulated appliances",
+        "description": "Read synthetic data from the configured MQTT broker. Only use this integration in a test instance."
+      }
+    },
+    "abort": {"already_configured": "Simulator already configured."}
+  }
+}
