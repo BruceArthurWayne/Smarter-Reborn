@@ -1,6 +1,19 @@
 # Smarter Reborn
 
-**0.1.0 · Simulation preview** for [BruceArthurWayne/Smarter-Reborn](https://github.com/BruceArthurWayne/Smarter-Reborn). Independent community project, unaffiliated with Smarter.
+**0.2.0 · Umbrel simulation preview** for [BruceArthurWayne/Smarter-Reborn](https://github.com/BruceArthurWayne/Smarter-Reborn). Independent community project, unaffiliated with Smarter.
+
+## Umbrel app
+
+In the Umbrel App Store, open the community stores menu and add
+`https://github.com/BruceArthurWayne/Smarter-Reborn`. Open the Smarter Reborn store,
+install **Smarter Reborn**, then launch it from Home. The dashboard runs behind
+Umbrel's app proxy on port 48371 and refreshes every 15 seconds.
+It uses only synthetic data. MQTT, Home Assistant and device connections are disabled
+in this package. The separate CLI below is optional.
+
+Umbrel injects the app proxy and copies the versioned data folder at installation.
+Use the root Compose files for standalone testing. When updating bundled dashboard
+code, ship a new versioned data directory and change the read-only mount accordingly.
 
 Explore three kitchen appliances in Python before introducing any hardware. The bridge generates synthetic readings. It has no vendor login, appliance connection, command channel or camera feed. It cannot restore a cloud service.
 

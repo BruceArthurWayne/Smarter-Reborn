@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smarter Reborn</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c191e;color:#f2faf7;font:16px system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:7vh 5vw}header,footer,article div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-weight:650;border-bottom:1px solid #304349;padding-bottom:22px}
+span{color:#78eed1;font-size:13px;background:#153d39;padding:7px 14px;border-radius:20px}
+h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.05em;margin:50px 0 8px}
+p,footer,article div{color:#b1c7cd;margin:0;line-height:1.6}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px;margin:32px 0 22px}
+article{background:#142930;border:1px solid #29444b;padding:24px;border-radius:22px}
+svg{width:53px;stroke:var(--tone);fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+article{--tone:#65e7cd}article:nth-child(2){--tone:#ffbd82}article:last-child{--tone:#9abfff}
+h2{font-size:21px;margin:16px 0 28px}strong{display:block;color:var(--tone);font-size:42px;letter-spacing:-.04em;margin:0 0 25px}
+article div{border-top:1px solid #30474d;padding-top:18px;font-size:14px}b{color:white}
+button{font:inherit;color:#dcf7ef;background:#1d393f;border:1px solid #3c555c;border-radius:12px;padding:9px 16px;cursor:pointer}button:hover{background:#275459}footer{font-size:14px}
+</style>
+<main><header>Smarter Reborn <span>Simulation only</span></header>
+<h1>Kitchen simulator</h1><p>These readings are generated on Umbrel. No appliances or cameras are connected.</p>
+<section><article><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 18h28l7 29H9l6-21-9-8h4m28 3c18-3 16 18 5 17M21 11q-3-3 0-7m9 7q-3-3 0-7"/></svg><h2>iKettle 3.0</h2><p>Water temperature</p><strong id="m0">—</strong><div>On base<b id="s0">—</b></div></article>
+<article><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M12 6h34v12H12zM14 18v29h35M23 27h18l3 14H20zM41 28c12-3 11 11 3 10M31 18v4"/></svg><h2>Smarter Coffee</h2><p>Cups available</p><strong id="m1">—</strong><div>Carafe present<b id="s1">—</b></div></article>
+<article><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M6 17h10l4-7h16l4 7h10v28H6zM37 30a9 9 0 1 1-18 0 9 9 0 1 1 18 0M43 23h1"/></svg><h2>FridgeCam</h2><p>Battery level</p><strong id="m2">—</strong><div>Simulated frames<b id="s2">—</b></div></article></section>
+<footer><output id="status">Checking simulator…</output><button type="button">Refresh readings</button></footer></main>
+<script>
+const button=document.querySelector("button"), statusLine=document.querySelector("output");
+const write=(id,v)=>document.getElementById(id).textContent=v;
+async function refresh(){
+ if(button.disabled)return;
+ button.disabled=true;
+ try{
+  const response=await fetch("/api/state",{cache:"no-store",signal:AbortSignal.timeout(6000)});
+  const data=await response.json();
+  if(!response.ok||data.simulated!==true||data.version!==1)throw Error();
+  const {kettle:k,coffee:c,fridgecam:f}=data.devices;
+  write("m0",k.water_c+" °C");write("s0",k.on_base?"Yes":"No");
+  write("m1",c.cups_available);write("s1",c.carafe_present?"Yes":"No");
+  write("m2",f.battery_pct+"%");write("s2",f.frame_count);
+  statusLine.textContent="Updated "+new Date(data.sent*1000).toLocaleTimeString()+" · Updates every 15 seconds";
+ }catch{
+  document.querySelectorAll("article b,strong").forEach(el=>el.textContent="—");
+  statusLine.textContent="Simulator unavailable. Retrying in 15 seconds.";
+ }finally{button.disabled=false}
+}
+button.onclick=refresh;refresh();setInterval(refresh,15000);
+</script></html>
