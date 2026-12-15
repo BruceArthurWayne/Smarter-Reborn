@@ -1,0 +1,8 @@
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends mosquitto mosquitto-clients openssl
+WORKDIR /app
+COPY smarter_reborn/ smarter_reborn/
+COPY custom_components/ custom_components/
+COPY tests/broker_lab.py .
+USER 10001:10001
+ENTRYPOINT ["python", "-B", "broker_lab.py"]

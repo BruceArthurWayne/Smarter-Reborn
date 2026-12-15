@@ -2,3 +2,8 @@
 !smarter_reborn/
 !smarter_reborn/*.py
 smarter_reborn/__pycache__/
+!custom_components/
+!custom_components/smarter_reborn/
+!custom_components/smarter_reborn/*.py
+!tests/
+!tests/broker_lab.py

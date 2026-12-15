@@ -22,3 +22,5 @@ jobs:
           SR_PASSWORD_FILE: /tmp/fixture-password
       - run: docker build -t sr-test .
       - run: docker run --rm --network none --entrypoint python sr-test -B -m smarter_reborn
+      - run: docker build -f Dockerfile.lab -t sr-lab .
+      - run: docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop ALL sr-lab

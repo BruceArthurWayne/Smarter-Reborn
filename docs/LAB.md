@@ -1,5 +1,17 @@
 # Isolated lab guide
 
+## Disposable MQTT check
+
+Build a separate test image with Eclipse Mosquitto. The build downloads dependencies.
+The test runs with loopback only, no external broker, no published ports and a temporary
+certificate. A separate subscriber checks the exact payload and the Home Assistant decoder.
+The broker exits after the test. No host credentials or mounted directories are needed.
+
+```sh
+docker build -f Dockerfile.lab -t smarter-reborn-lab .
+docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop ALL smarter-reborn-lab
+```
+
 ## Offline Docker preview
 
 From the repository root on a disposable Docker host with Compose v2, run the following.

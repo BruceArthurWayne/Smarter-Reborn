@@ -20,9 +20,9 @@ Expect one JSON snapshot with simulated set to true. Step zero shows water at 20
 | Area | Evidence in this release |
 | --- | --- |
 | Python and all three simulations | Ran locally with Python 3.12.16 |
-| MQTT 3.1.1 | Publish-only implementation tested with synthetic acknowledgements and a real TLS handshake against a test double. No live broker trial |
+| MQTT 3.1.1 | Publish-only implementation with TLS tests and an isolated Mosquitto check in CI. See the [latest run](https://github.com/BruceArthurWayne/Smarter-Reborn/actions) |
 | Home Assistant | Experimental config flow and six read-only sensors. Listener tested with stubs only |
-| Docker and Umbrel | Both Compose files validated. Image build, container execution and Umbrel installation unverified |
+| Docker and Umbrel | Offline image built and ran in GitHub Actions. Three Python simulations and 12 tests passed directly on Umbrel with Python 3.13.5. No persistent deployment |
 | Hardware, EU cloud and HomeKit | Research only. No live support |
 
 [Compatibility matrix](docs/COMPATIBILITY.md) · [Research and sources](docs/RESEARCH.md) · [Bridge and lab setup](docs/LAB.md) · [Roadmap](ROADMAP.md)
