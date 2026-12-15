@@ -9,10 +9,12 @@
 
 ## 0.2 · Integration validation
 
+- [x] Run both disposable Docker tests on Umbrel. On 15 December 2026, revision `0005e6a` passed the offline snapshot and encrypted MQTT round trip for all three simulations. Only the standalone decoder was tested against the broker.
+
 - [ ] Build and run offline on disposable amd64 and arm64 Docker hosts. Record image digests, architecture and versions.
 - [ ] Check TLS hostname rejection and broker ACLs on an isolated Mosquitto instance. Confirm failed sessions recover and no message is retained.
 - [ ] Run HA config flow, duplicate entry, reload, expiry and unload tests against a pinned Core release. Verify six entities and stable IDs.
-- [ ] Test on a spare Umbrel host, then assess [community packaging](https://github.com/getumbrel/umbrel-apps). No existing app changes.
+- [ ] Assess [Umbrel community packaging](https://github.com/getumbrel/umbrel-apps) and test installation and removal in a disposable environment.
 - [ ] In a separate Apple test home, evaluate only temperature display and unavailable state. No actuator accessories.
 
 ## Research gates
