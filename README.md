@@ -1,0 +1,40 @@
+# Smarter Reborn
+
+**0.1.0 · Simulation preview** for [BruceArthurWayne/Smarter-Reborn](https://github.com/BruceArthurWayne/Smarter-Reborn). Independent community project, unaffiliated with Smarter.
+
+Explore three kitchen appliances in Python before introducing any hardware. The bridge generates synthetic readings. It has no vendor login, appliance connection, command channel or camera feed. It cannot restore a cloud service.
+
+## First run
+
+From the repository root with Python 3.12, run the following. No install, account or network access is required for the simulator.
+
+```sh
+python -m smarter_reborn
+python -m unittest discover -s tests -v
+```
+
+Expect one JSON snapshot with simulated set to true. Step zero shows water at 20 °C, one cup available and 98% camera battery. Add `--loop` for a new sample every 15 seconds. Stop with Ctrl+C. Tests use the standard library except for one optional TLS test, skipped unless `cryptography` is available.
+
+## What works
+
+| Area | Evidence in this release |
+| --- | --- |
+| Python and all three simulations | Ran locally with Python 3.12.16 |
+| MQTT 3.1.1 | Publish-only implementation tested with synthetic acknowledgements and a real TLS handshake against a test double. No live broker trial |
+| Home Assistant | Experimental config flow and six read-only sensors. Listener tested with stubs only |
+| Docker and Umbrel | Both Compose files validated. Image build, container execution and Umbrel installation unverified |
+| Hardware, EU cloud and HomeKit | Research only. No live support |
+
+[Compatibility matrix](docs/COMPATIBILITY.md) · [Research and sources](docs/RESEARCH.md) · [Bridge and lab setup](docs/LAB.md) · [Roadmap](ROADMAP.md)
+
+## Design
+
+`smarter_reborn/models.py` generates one versioned snapshot. The CLI prints it or explicitly publishes to a test broker. The standalone component in `custom_components/smarter_reborn` validates that same contract using Home Assistant's MQTT integration. Neither half depends on Home Assistant for simulation tests.
+
+To add a simulator, register an Appliance with a unique slug and a pure sample function in FLEET. Add the matching fields, display names and bounds to the component and expand the cycle test. Use a new version and topic for breaking schema changes. Keep sensor IDs stable within each version.
+
+## Contributing safely
+
+Submit synthetic fixtures only. Omit accounts, logs, tokens, addresses, serials, photos, network captures and pairing details. Never test against a household system. No firmware, pairing, network edits, heating or brewing. See [security guidance](SECURITY.md).
+
+Original project code is [MIT licensed](LICENSE). No upstream code is bundled. Follow the [source and licence notes](docs/RESEARCH.md) before reusing third-party work.
