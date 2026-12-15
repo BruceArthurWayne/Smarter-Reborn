@@ -1,13 +1,13 @@
 # Smarter Reborn
 
-**0.2.0 · Umbrel simulation preview** for [BruceArthurWayne/Smarter-Reborn](https://github.com/BruceArthurWayne/Smarter-Reborn). Independent community project, unaffiliated with Smarter.
+**0.2.1 · Umbrel simulation preview** for [BruceArthurWayne/Smarter-Reborn](https://github.com/BruceArthurWayne/Smarter-Reborn). Independent community project, unaffiliated with Smarter.
 
 ## Umbrel app
 
 In the Umbrel App Store, open the community stores menu and add
 `https://github.com/BruceArthurWayne/Smarter-Reborn`. Open the Smarter Reborn store,
 install **Smarter Reborn**, then launch it from Home. The dashboard runs behind
-Umbrel's app proxy on port 48371 and refreshes every 15 seconds.
+Umbrel's app proxy on port 8371 and refreshes every 15 seconds.
 It uses only synthetic data. MQTT, Home Assistant and device connections are disabled
 in this package. The separate CLI below is optional.
 

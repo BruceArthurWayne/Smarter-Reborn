@@ -9,6 +9,12 @@ APP = ROOT / "smarter-reborn" / "data" / "v1"
 
 
 class UmbrelTests(unittest.TestCase):
+    def test_port_outside_umbrel_machines_range(self):
+        manifest = (ROOT / "smarter-reborn/umbrel-app.yml").read_text(encoding="utf8")
+        port = int(next(line.split(":")[1] for line in manifest.splitlines()
+                        if line.startswith("port:")))
+        self.assertNotIn(port, range(40000, 50000))
+
     def test_models_match(self):
         self.assertEqual((APP / "models.py").read_text(encoding="utf8").strip(),
                          (ROOT / "smarter_reborn/models.py").read_text(encoding="utf8").strip())

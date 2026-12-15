@@ -4,8 +4,8 @@ name: Smarter Reborn
 tagline: Explore three simulated kitchen appliances
 icon: https://raw.githubusercontent.com/BruceArthurWayne/Smarter-Reborn/main/smarter-reborn/icon.svg
 category: Automation
-version: "0.2.0"
-port: 48371
+version: "0.2.1"
+port: 8371
 description: >-
   Follow simulated readings from an iKettle 3.0, Smarter Coffee and FridgeCam.
   The local dashboard updates every 15 seconds. No Smarter account is required.
