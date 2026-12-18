@@ -1,5 +1,29 @@
 # Smarter Reborn progress
 
+## 18 December 2026 — later device recovery update
+
+The owner reports upgrading the private Umbrel installation to 0.5.1. Before deployment, two R6 isolated runs passed: non-root startup, restricted Docker runtime, 16 imports, 23 source/assets, seven served assets, HTTP health and disposable SQLite initialization. These tests did not establish production database migration or hardware connectivity. The public store package is unchanged.
+
+| Appliance | Owner-reported observation | Verified live control |
+| --- | --- | --- |
+| iKettle 3.0 | Listed in original Smarter app, no functionality | No |
+| Smarter Coffee 2nd Generation | Cannot enrol in original app | No |
+| FridgeCam | Listed in original app, no functionality | No |
+
+Experimental BlinkUp in Smarter Reborn has not successfully provisioned these devices. Current IP addresses, hardware identities, cloud association and fresh telemetry remain unverified.
+
+### Device recovery research priorities
+
+1. Compare read-only DHCP/ARP observations with trusted appliance records; distinguish reachability from identity.
+2. Review documented Electric Imp production provisioning and account association. Do not attempt developer enrolment or bypass ownership protections.
+3. Check authorised cloud reads, DNS and TLS separately; endpoint availability alone does not establish appliance service availability.
+4. Audit BlinkUp compatibility offline against documented protocols; do not transmit experimental provisioning signals to stock devices.
+5. Research generation-specific local protocols and historical community integrations. Do not assume older appliance protocols apply to newer hardware.
+6. Improve the recovery dashboard to show evidence, last-seen time, unknown/stale status and redacted diagnostics. Keep simulated data distinct from live observations.
+7. Enable read-only Home Assistant integration only after genuine device telemetry is verified.
+
+Community contributions are welcome, particularly public documentation and synthetic protocol fixtures. Do not publish private network details, identifiers, credentials or camera data. No resets, firmware changes, heating or brewing during investigation.
+
 ## 18 December 2026
 
 The **0.5.1 development preview** is in [development/0.5.1](development/0.5.1/README.md). The root Umbrel store entry remains the 0.2.1 simulator. The export contains 148 files. Its SHA-256 is `051fdf8ff04d0fd2c4befcfe6c261d5018f799b5bdb2fcb82bab60d582e77870` before repository documentation edits.
