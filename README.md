@@ -6,6 +6,12 @@
 
 **0.2.1 · Umbrel simulation preview** for [BruceArthurWayne/Smarter-Reborn](https://github.com/BruceArthurWayne/Smarter-Reborn). Independent community project, unaffiliated with Smarter.
 
+## Community help wanted
+
+Contributions to Smarter Reborn are welcome. If you know the Smarter platform, Electric Imp or BlinkUp, please share public documentation on supported device registration and backend services. Code contributions that improve the simulator or add tests using synthetic data are also welcome.
+
+Please use [GitHub Issues](https://github.com/BruceArthurWayne/Smarter-Reborn/issues) for suggestions. Leave out Wi-Fi details, passwords, pairing codes and device identifiers. This invitation does not authorise access to any network or device.
+
 ## Umbrel app
 
 In the Umbrel App Store, open the community stores menu and add
