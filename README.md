@@ -6,6 +6,8 @@
 
 **0.2.1 · Umbrel simulation preview** for [BruceArthurWayne/Smarter-Reborn](https://github.com/BruceArthurWayne/Smarter-Reborn). Independent community project, unaffiliated with Smarter.
 
+[Read the 18 December 2026 progress report](PROGRESS.md) for results from a separate Umbrel installation, the device discovery issue and the checks still needed before an upgrade.
+
 ## Community help wanted
 
 Contributions to Smarter Reborn are welcome. If you know the Smarter platform, Electric Imp or BlinkUp, please share public documentation on supported device registration and backend services. Code contributions that improve the simulator or add tests using synthetic data are also welcome.
