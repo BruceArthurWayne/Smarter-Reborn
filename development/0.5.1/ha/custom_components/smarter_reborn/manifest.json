@@ -1,0 +1,14 @@
+{
+  "domain": "smarter_reborn",
+  "name": "Smarter Reborn",
+  "codeowners": ["@BruceArthurWayne"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/BruceArthurWayne/Smarter-Reborn",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/BruceArthurWayne/Smarter-Reborn/issues",
+  "requirements": [],
+  "version": "0.5.1",
+  "single_config_entry": true
+}

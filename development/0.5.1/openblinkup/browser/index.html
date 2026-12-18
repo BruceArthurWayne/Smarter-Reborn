@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenBlinkUp Browser Transmitter (Experimental)</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f8f7;color:#1f2a24}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    .card{background:#fff;border:1px solid #dbe5df;border-radius:12px;padding:16px;margin-bottom:16px}
+    .row{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1 1 320px}
+    label{display:block;font-size:13px;margin-bottom:10px} input,select,textarea{width:100%;padding:10px;border:1px solid #ccd8d1;border-radius:8px;box-sizing:border-box}
+    button{padding:10px 14px;border-radius:8px;border:1px solid #2f6b4f;background:#2f6b4f;color:#fff;cursor:pointer;margin-right:8px}
+    button.secondary{background:#fff;color:#2f6b4f}
+    #screen{height:260px;border-radius:12px;border:1px solid #999;display:flex;align-items:center;justify-content:center;font-weight:700;background:#111;color:#fff}
+    .warn{background:#fff8e6;border:1px solid #f0d48a}
+    pre{white-space:pre-wrap;background:#f3f5f4;padding:10px;border-radius:8px;overflow:auto}
+    .small{font-size:12px;color:#556}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>OpenBlinkUp Browser Transmitter (Experimental)</h1>
+  <div class="card warn">
+    <strong>Safety / honesty warning</strong>
+    <ul class="small">
+      <li>Experimental only. <strong>Not verified compatible</strong> with Electric Imp / Smarter BlinkUp.</li>
+      <li>Flashing light hazard: do not use if photosensitive. Stop immediately if uncomfortable.</li>
+      <li>No real Wi-Fi passwords or enrollment tokens should be used. Default is non-sensitive dummy test data.</li>
+      <li>Do not point at real appliances unless you explicitly accept risk and are testing with non-sensitive data. This tool does not bypass cloud ownership/auth.</li>
+    </ul>
+    <label><input type="checkbox" id="ack" style="width:auto"> I understand and accept flashing-light risk; I will use non-sensitive test data only.</label>
+  </div>
+  <div class="row">
+    <div class="col card">
+      <h3>Generate pattern (local, no network)</h3>
+      <label>Mode
+        <select id="mode"><option value="binary">Binary (2-level, experimental)</option><option value="trilevel">Tri-level + clock (experimental)</option></select>
+      </label>
+      <label>Frame ms <input id="frameMs" type="number" value="33" min="8" max="200"></label>
+      <label>Test SSID (non-sensitive) <input id="ssid" value="LAB_TEST_SSID_24G"></label>
+      <label>Test password (non-sensitive dummy) <input id="password" value="LAB_TEST_PASSWORD_NOT_REAL"></label>
+      <label><input type="checkbox" id="dummyToken" checked style="width:auto"> Include dummy token placeholder (NOT a real enrollment token)</label>
+      <button id="gen">Generate</button>
+      <button id="play" class="secondary">Play</button>
+      <button id="stop" class="secondary">Stop</button>
+      <p class="small" id="status">Idle.</p>
+    </div>
+    <div class="col card">
+      <h3>Optical output</h3>
+      <div id="screen">IDLE</div>
+      <p class="small">Binary: dark/light. Tri-level: dark/mid/light (experimental mapping).</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Generated frame metadata (no secrets returned in logs)</h3>
+    <pre id="meta">{}</pre>
+  </div>
+</div>
+<script>
+/* Experimental local encoder (reference only, not verified Electric Imp compatible). */
+const SYNC=0xAA, PREAMBLE=0x2A;
+function crc16(bytes){ let crc=0; for(const b of bytes){ crc ^= (b<<8)&0xFFFF; for(let i=0;i<8;i++){ crc = (crc&0x8000)?(((crc<<1)^0x8005)&0xFFFF):((crc<<1)&0xFFFF);} } return crc&0xFFFF; }
+function tlv(type, dataBytes){ if(dataBytes.length>255) throw new Error('TLV too long'); return [type, dataBytes.length, ...dataBytes]; }
+function utf8(s){ return Array.from(new TextEncoder().encode(s)); }
+function buildFrame({ssid,password,includeDummyToken}){
+  const body=[];
+  if(includeDummyToken) body.push(...tlv(5, utf8('DUMMY_TOKEN_NOT_REAL')));
+  body.push(...tlv(1, utf8(ssid)));
+  if(password) body.push(...tlv(6, utf8(password)));
+  if(body.length>255) throw new Error('Body too long for 1-byte length');
+  const crcIn=[body.length, ...body];
+  const c=crc16(crcIn);
+  return [...Array(8).fill(SYNC), PREAMBLE, body.length, ...body, (c>>8)&0xFF, c&0xFF];
+}
+function bytesToBits(bytes){ const bits=[]; for(const b of bytes){ for(let i=7;i>=0;i--) bits.push((b>>i)&1); } return bits; }
+function toSymbols(frameBytes, mode, frameMs){
+  const bits=bytesToBits(frameBytes); const symbols=[];
+  if(mode==='trilevel'){ for(const bit of bits){ symbols.push({level:bit?'light':'dark',ms:frameMs}); symbols.push({level:'mid',ms:frameMs}); } }
+  else { for(const bit of bits){ symbols.push({level:bit?'light':'dark',ms:frameMs}); } }
+  return {bits:bits.length, symbols};
+}
+let current=null, timer=null, idx=0;
+const screen=document.getElementById('screen');
+const status=document.getElementById('status');
+function setScreen(level, text){ const map={dark:'#111111',mid:'#808080',light:'#ffffff'}; screen.style.background=map[level]||'#111'; screen.style.color=level==='light'?'#111':'#fff'; screen.textContent=text; }
+function stop(){ if(timer){clearTimeout(timer); timer=null;} idx=0; setScreen('dark','IDLE'); status.textContent='Stopped.'; }
+document.getElementById('stop').onclick=stop;
+document.getElementById('gen').onclick=()=>{
+  const mode=document.getElementById('mode').value;
+  const frameMs=Math.max(8, Math.min(200, parseInt(document.getElementById('frameMs').value||'33',10)));
+  const ssid=document.getElementById('ssid').value || 'LAB_TEST_SSID_24G';
+  const password=document.getElementById('password').value || '';
+  const includeDummyToken=document.getElementById('dummyToken').checked;
+  const frame=buildFrame({ssid,password,includeDummyToken});
+  const sym=toSymbols(frame, mode, frameMs);
+  current={mode,frameMs,frameLen:frame.length,bitCount:sym.bits,symbolCount:sym.symbols.length,estimatedDurationMs:sym.symbols.reduce((a,s)=>a+s.ms,0),symbols:sym.symbols,meta:{ssidLength:new TextEncoder().encode(ssid).length,passwordProvided:!!password,includeDummyToken,experimental:true,verifiedCompatible:false}};
+  document.getElementById('meta').textContent=JSON.stringify({experimental:true,verifiedCompatible:false,mode,frameMs,frameLen:frame.length,bitCount:sym.bits,symbolCount:sym.symbols.length,estimatedDurationMs:current.estimatedDurationMs,meta:current.meta}, null, 2);
+  status.textContent=`Generated ${sym.symbols.length} symbols (${current.estimatedDurationMs} ms).`;
+};
+document.getElementById('play').onclick=()=>{
+  if(!document.getElementById('ack').checked){ alert('Acknowledge safety warning first.'); return; }
+  if(!current){ alert('Generate pattern first.'); return; }
+  stop(); status.textContent='Playing...';
+  const step=()=>{ if(idx>=current.symbols.length){ stop(); status.textContent='Playback complete (experimental).'; return; } const s=current.symbols[idx]; setScreen(s.level, `Frame ${idx+1}/${current.symbols.length} (${s.level})`); idx++; timer=setTimeout(step, s.ms); };
+  step();
+};
+</script>
+</body>
+</html>

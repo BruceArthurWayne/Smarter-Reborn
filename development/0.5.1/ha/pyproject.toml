@@ -1,0 +1,9 @@
+[project]
+name = "smarter-reborn-integration"
+version = "0.1.0"
+description = "Diagnostics-first Smarter Reborn Home Assistant integration"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

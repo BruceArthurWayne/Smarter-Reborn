@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smarter Reborn</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="dark">
+  <a class="skip" href="#view-title">Skip to active diagnostics</a>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <h1>Smarter Reborn</h1>
+          <p class="muted">Read-only local monitor</p>
+        </div>
+      </div>
+      <a class="btn secondary" href="/">Back to kitchen</a><nav class="nav">
+        <button class="nav-item active" data-view="overview">Overview</button>
+        <button class="nav-item" data-view="coffee">Coffee Machine</button>
+        <button class="nav-item" data-view="ikettle">iKettle</button>
+        <button class="nav-item" data-view="fridgecam">FridgeCam</button>
+        <button class="nav-item" data-view="electric-imp">Electric Imp</button>
+        <button class="nav-item" data-view="openblinkup">OpenBlinkUp</button>
+        <button class="nav-item" data-view="esp32-bridge">ESP32 Bridge</button>
+        <button class="nav-item" data-view="discovery">Network Discovery</button>
+        <button class="nav-item" data-view="cloud-diagnostics">Cloud Diagnostics</button>
+        <button class="nav-item" data-view="home-assistant">Home Assistant</button>
+        <button class="nav-item" data-view="recovery-centre">Recovery Centre</button>
+        <button class="nav-item" data-view="live-logs">Live Logs</button>
+        <button class="nav-item" data-view="settings">Settings</button>
+        <button class="nav-item" data-view="about">About and Updates</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="pill" id="service-pill">Checking...</div>
+        <p class="muted small">No simulated readings. No heating control. Read-only monitoring.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="view-title" tabindex="-1">Overview</h2>
+          <p id="view-subtitle" class="muted">Your Smarter devices, monitored safely on your local network.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn secondary" id="refresh-btn">Refresh</button>
+          <button class="btn primary" id="scan-btn">Check saved addresses</button>
+        </div>
+      </header>
+
+      <div id="banner" role="status" class="banner hidden"></div>
+      <noscript>Enable JavaScript to load device status and switch sections.</noscript>
+
+      <!-- ==== OVERVIEW ==== -->
+      <section id="view-overview" class="view active">
+        <div class="hero card">
+          <div class="hero-left">
+            <div class="kettle-visual" aria-hidden="true">
+              <div class="kettle-lid"></div>
+              <div class="kettle-body">
+                <div class="kettle-window">
+                  <div class="kettle-level" id="hero-level"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-right">
+            <div class="eyebrow">Primary device</div>
+            <h3 id="hero-name">Smarter iKettle 3.0</h3>
+            <p class="muted" id="hero-model">SMKET01 · Private</p>
+            <div class="hero-status" id="hero-status"><span class="dot unk"></span>Unknown</div>
+            <div class="hero-meta">
+              <div><span class="k">Last check</span><strong id="hero-last-seen">-</strong></div>
+              <div><span class="k">Latency</span><strong id="hero-latency">-</strong></div>
+              <div><span class="k">Mode</span><strong>Read-only monitoring</strong></div>
+            </div>
+            <p class="muted small note">Stock iKettle 3.0 (Electric Imp) has no verified safe local control/telemetry API. This app shows real network availability only — no fake temperature/water level.</p>
+          </div>
+        </div>
+
+        <div class="cards">
+          <div class="card"><div class="card-label">Service</div><div class="card-value" id="stat-service">-</div><div class="card-meta" id="stat-service-meta">-</div></div>
+          <div class="card"><div class="card-label">Known devices</div><div class="card-value" id="stat-devices">-</div><div class="card-meta">Inventory (verified + placeholders)</div></div>
+          <div class="card"><div class="card-label">Last scan</div><div class="card-value" id="stat-scan">-</div><div class="card-meta" id="stat-scan-meta">Real ARP + ICMP</div></div>
+          <div class="card"><div class="card-label">MQTT</div><div class="card-value" id="stat-mqtt">-</div><div class="card-meta" id="stat-mqtt-meta">Read-only HA discovery</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card"><div class="card-label">Coffee (SMC01)</div><div class="card-value" id="stat-coffee">—</div><div class="card-meta" id="stat-coffee-meta">Not identified on LAN</div></div>
+          <div class="card"><div class="card-label">FridgeCam (SFC01)</div><div class="card-value" id="stat-fridgecam">—</div><div class="card-meta" id="stat-fridgecam-meta">Not identified on LAN</div></div>
+          <div class="card"><div class="card-label">iKettle (SMKET01)</div><div class="card-value" id="stat-kettle">—</div><div class="card-meta" id="stat-kettle-meta">Private</div></div>
+        </div>
+      </section>
+
+      <!-- ==== COFFEE MACHINE ==== -->
+      <section id="view-coffee" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>Smarter Coffee V2 (SMC01)</h3><p class="muted">Primary device. Electric Imp / BlinkUp cloud device. Not yet identified on LAN.</p></div></div>
+          <div class="form">
+            <div class="kv">
+              <div class="k">IP Address</div><div class="v mono" id="coffee-ip">—</div>
+              <div class="k">MAC Address</div><div class="v mono" id="coffee-mac">—</div>
+              <div class="k">Model</div><div class="v" id="coffee-model">SMC01 (2nd gen)</div>
+              <div class="k">Firmware</div><div class="v" id="coffee-fw">—</div>
+            </div>
+            <div class="section-title">Provisioning Status</div>
+            <div class="form">
+              <label>BlinkUp LED Pattern <input type="text" id="coffee-led" readonly /></label>
+              <label>Wi-Fi Provisioning <span id="coffee-provisioning">—</span></label>
+              <label>DHCP Lease <span id="coffee-dhcp">—</span></label>
+              <label>Internet Connectivity <span id="coffee-inet">—</span></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" id="coffee-scan-btn">Run Diagnostics</button>
+              <button class="btn primary" id="coffee-blinkup-btn">Guided BlinkUp</button>
+            </div>
+            <p class="muted small">Coffee V2 requires optical BlinkUp via the official Smarter/Electric Imp app. No control commands are sent.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== IKETTLE ==== -->
+      <section id="view-ikettle" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>Smarter iKettle 3.0 (SMKET01)</h3><p class="muted">Saved identity and latest network check</p></div></div>
+          <div class="form">
+            <div class="kv">
+              <div class="k">IP Address</div><div class="v mono" id="kettle-ip">Private</div>
+              <div class="k">MAC Address</div><div class="v mono" id="kettle-mac">Private</div>
+              <div class="k">Model</div><div class="v" id="kettle-model">SMKET01</div>
+              <div class="k">Firmware</div><div class="v" id="kettle-fw">—</div>
+            </div>
+            <div class="section-title">Connection Status</div>
+            <div class="form">
+              <label>Ping <span id="kettle-ping" class="status"><span class="dot unk"></span>Unknown</span></label>
+              <label>TCP 80 <span id="kettle-80" class="status"><span class="dot unk"></span>Unknown</span></label>
+              <label>TCP 443 <span id="kettle-443" class="status"><span class="dot unk"></span>Unknown</span></label>
+              <label>TCP 2081 <span id="kettle-2081" class="status"><span class="dot unk"></span>Unknown</span></label>
+              <label>TCP 8080 <span id="kettle-8080" class="status"><span class="dot unk"></span>Unknown</span></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" id="kettle-scan-btn">Run Diagnostics</button>
+            </div>
+            <p class="muted small">No local control commands (boil/heat/grind) are enabled. Read-only monitoring only.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== FRIDGECAM ==== -->
+      <section id="view-fridgecam" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>Smarter FridgeCam (SFC01)</h3><p class="muted">Electric Imp / BlinkUp cloud device. Not yet identified on LAN.</p></div></div>
+          <div class="form">
+            <div class="kv">
+              <div class="k">IP Address</div><div class="v mono" id="fridgecam-ip">—</div>
+              <div class="k">MAC Address</div><div class="v mono" id="fridgecam-mac">—</div>
+              <div class="k">Model</div><div class="v" id="fridgecam-model">SFC01</div>
+              <div class="k">Firmware</div><div class="v" id="fridgecam-fw">—</div>
+            </div>
+            <div class="section-title">Provisioning Status</div>
+            <div class="form">
+              <label>BlinkUp LED Pattern <input type="text" id="fridgecam-led" readonly /></label>
+              <label>Wi-Fi Provisioning <span id="fridgecam-provisioning">—</span></label>
+              <label>DHCP Lease <span id="fridgecam-dhcp">—</span></label>
+              <label>Internet Connectivity <span id="fridgecam-inet">—</span></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" id="fridgecam-scan-btn">Run Diagnostics</button>
+              <button class="btn primary" id="fridgecam-blinkup-btn">Guided BlinkUp</button>
+            </div>
+            <p class="muted small">FridgeCam requires optical BlinkUp via the official Smarter/Electric Imp app. No control commands are sent.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== ELECTRIC IMP ==== -->
+      <section id="view-electric-imp" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>Electric Imp Platform</h3><p class="muted">imp005-based devices (iKettle, Coffee, FridgeCam)</p></div></div>
+          <div class="form">
+            <div class="kv">
+              <div class="k">Device Model</div><div class="v" id="imp-model">—</div>
+              <div class="k">Enrollment Token</div><div class="v" id="imp-token">— (not stored)</div>
+              <div class="k">Plan ID</div><div class="v" id="imp-plan">— (not stored)</div>
+              <div class="k">Cloud Status</div><div class="v" id="imp-cloud">—</div>
+            </div>
+            <div class="section-title">Network Requirements</div>
+            <div class="form">
+              <label>Wi-Fi Band <span id="imp-band">2.4 GHz only</span></label>
+              <label>Security <span id="imp-security">WPA2-PSK</span></label>
+              <label>Outbound Ports <span id="imp-ports">TCP 31314/993/443, TCP 80, UDP 53</span></label>
+              <label>DNS Required <span id="imp-dns">Yes (impCloud resolution)</span></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" id="imp-diag-btn">Check public endpoints and Imp status</button>
+            </div>
+            <p class="muted small">Electric Imp cloud connectivity is unverified for stock Smarter V3 devices. Upstream integration archived.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== OPENBLINKUP ==== -->
+      <section id="view-openblinkup" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>OpenBlinkUp</h3><p class="muted">Guidance only. Optical compatibility unknown.</p></div></div>
+          <div class="form">
+            <div class="kv">
+              <div class="k">Planning checks</div><div class="v" id="blinkup-tests">Not run</div>
+              <div class="k">Status</div><div class="v" id="blinkup-status">experimental</div>
+              <div class="k">Optical Transmission</div><div class="v" id="blinkup-transmit">disabled (guided mode only)</div>
+            </div>
+            <div class="section-title">Protocol Research</div>
+            <div class="form">
+              <p class="muted small">This dashboard offers read-only guidance. Optical transmission is disabled.</p>
+              <p class="muted small">No enrollment token fabrication. No cloud ownership bypass. Real device optical provisioning requires manufacturer authorization.</p>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" id="blinkup-test-btn">Run Software Tests</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== ESP32 BRIDGE ==== -->
+      <section id="view-esp32-bridge" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>ESP32 Wi-Fi Bridge (Private:8080)</h3><p class="muted">HTTP Digest auth required. Read-only status only.</p></div></div>
+          <div class="form">
+            <div class="kv">
+              <div class="k">Status</div><div class="v" id="bridge-status">Not checked</div>
+              <div class="k">API Port</div><div class="v" id="bridge-port">8080</div>
+              <div class="k">Clients</div><div class="v" id="bridge-clients">—</div>
+            </div>
+            <div class="section-title">Diagnostics</div>
+            <div class="form">
+              <label>Hotspot Clients <span id="bridge-clients-count">—</span></label>
+              <label>Internet Routing <span id="bridge-inet">—</span></label>
+              <label>NAT Status <span id="bridge-nat">—</span></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" id="bridge-diag-btn" disabled>Bridge unavailable</button>
+            </div>
+            <p class="muted small">Bridge credentials required for full read-only diagnostics. No firmware modifications.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== NETWORK DISCOVERY ==== -->
+      <section id="view-discovery" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>Network Discovery</h3><p class="muted">Real probes: ARP table, ICMP ping, TCP connect (no payload). No control commands.</p></div></div>
+          <div class="form-actions">
+            <button class="btn secondary" id="scan-btn-2">Scan known devices</button>
+            <button class="btn primary" id="subnet-scan-btn">Scan configured subnet</button>
+          </div>
+          <div id="scan-results" class="scan-results muted">No scan run yet.</div>
+          <div class="panel" style="margin-top:20px;">
+            <div class="panel-header"><div><h3>Subnet scan (discovery for Coffee 2nd gen / FridgeCam)</h3><p class="muted">Looks for alive hosts and legacy port 2081 fingerprint (Coffee 1st gen/iKettle 2.0). Does not identify Electric Imp cloud-only devices by port.</p></div></div>
+            <div id="subnet-scan-results" class="scan-results muted">No subnet scan run yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== CLOUD DIAGNOSTICS ==== -->
+      <section id="view-cloud-diagnostics" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>Cloud Diagnostics</h3><p class="muted">Public endpoint health only; not appliance-specific auth proof.</p></div></div>
+          <div class="form">
+            <div class="kv">
+              <div class="k">smarter.am</div><div class="v" id="cloud-smarter-am">—</div>
+              <div class="k">www.smarter.am</div><div class="v" id="cloud-www-am">—</div>
+              <div class="k">smarter-live.appspot.com</div><div class="v" id="cloud-appspot">—</div>
+              <div class="k">api.electricimp.com</div><div class="v" id="cloud-electric-imp">—</div>
+              <div class="k">Production Imp status</div><div class="v" id="cloud-imp-status">—</div>
+              <div class="k">Historical Firebase host</div><div class="v" id="cloud-firebase">—</div>
+              <div class="k">Google Identity</div><div class="v" id="cloud-identity">—</div>
+              <div class="k">Smarter support</div><div class="v" id="cloud-support">—</div>
+            </div>
+            <div class="section-title">DNS + TLS Check Results</div>
+            <div class="form">
+              <p class="muted small">Checks run only on request. DNS and TLS results describe this server’s connection. Appliance enrollment remains unknown.</p>
+              <p class="muted real">Upstream Smarter V3 HA integration (kbirger/ha-smarter-integration) archived due to manufacturer cloud failures; issue #91 reports API/enrollment failures.</p>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" id="cloud-diag-btn">Re-run Checks</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== HOME ASSISTANT ==== -->
+      <section id="view-home-assistant" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>Home Assistant Integration</h3><p class="muted">Read-only custom component: smarter_reborn</p></div></div>
+          <div class="form">
+            <div class="kv">
+              <div class="k">Component</div><div class="v" id="ha-component">custom_components/smarter_reborn/</div>
+              <div class="k">Package version</div><div class="v" id="ha-version">0.5.1 · installation unverified</div>
+              <div class="k">Server port</div><div class="v" id="ha-status">Not checked</div>
+              <div class="k">Deployment</div><div class="v" id="ha-deploy">manual; HACS unverified</div>
+            </div>
+            <div class="section-title">Adapters Supported</div>
+            <div class="form">
+              <label>local_network <span id="ha-local">read-only ping/TCP/ARP</span></label>
+              <label>cloud_original <span id="ha-cloud">unknown/unverified</span></label>
+              <label>firebase_legacy <span id="ha-firebase">unknown/unverified</span></label>
+              <label>openblinkup <span id="ha-blinkup">experimental status</span></label>
+              <label>esp32_bridge <span id="ha-bridge">unavailable</span></label>
+              <label>mqtt <span id="ha-mqtt">backend presence only</span></label>
+              <label>router_diagnostics <span id="ha-router">unavailable</span></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" id="ha-install-btn">Installation guide</button>
+              <button class="btn primary" id="ha-rollback-btn">Rollback guide</button>
+            </div>
+            <p class="muted small">The host reported an HTTP response from Home Assistant. Check Devices &amp; services separately to confirm installation.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== RECOVERY CENTRE ==== -->
+      <section id="view-recovery-centre" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>Electric Imp Recovery Centre</h3><p class="muted">SMC01 Coffee V2 prioritized recovery procedures</p></div></div>
+          <div class="form">
+            <div class="section-title">Provisioning Diagnostic Procedure</div>
+            <ol id="recovery-procedure">
+              <li>Note the LED colour, timing and sequence. A steady green light for three seconds after BlinkUp can indicate data receipt.</li>
+              <li>Check the 2.4 GHz network and compare the router’s DHCP leases with the device label. A new IP alone cannot identify a Coffee V2.</li>
+              <li>Run diagnostics and compare the results with the lease. If no address is confirmed, leave the device unidentified.</li>
+              <li>Check enrollment through the official app if available. Wi-Fi association alone cannot confirm cloud access.</li>
+            </ol>
+            <div class="section-title">LED Status Interpretation</div>
+            <div class="form">
+              <div class="muted small" id="led-reference">LED guidance requires the local API.</div>
+              <p class="muted real">Patterns vary by firmware. No reset or optical transmission is performed.</p>
+            </div>
+            <div class="section-title">Wi-Fi Provisioning Status</div>
+            <div class="form">
+              <label>SSID <span id="recovery-ssid">—</span></label>
+              <label>Security <span id="recovery-security">—</span></label>
+              <label>Band <span id="recovery-band">—</span></label>
+              <label>DHCP <span id="recovery-dhcp">—</span></label>
+            </div>
+            <div class="section-title">Manufacturer Enrollment Status</div>
+            <div class="form">
+              <label>Electric Imp Cloud <span id="recovery-imp-cloud">—</span></label>
+              <label>Smarter Account <span id="recovery-smarter">—</span></label>
+              <label>Enrollment Token <span id="recovery-token">— (not stored)</span></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" id="recovery-diag-btn">Check saved addresses</button>
+            </div>
+            <p class="muted real">No reset, no reflash, no token fabrication. Guided recovery only.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== LIVE LOGS ==== -->
+      <section id="view-live-logs" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>Live Logs</h3><p class="muted">Real-time probe results and observations</p></div></div>
+          <div class="form">
+            <div class="panel" style="height:300px; overflow:auto;">
+              <div id="logs-content" class="muted">No logs yet. Run diagnostics to populate.</div>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" id="logs-clear-btn">Clear display</button>
+              <button class="btn primary" id="logs-export-btn">Export</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== SETTINGS ==== -->
+      <section id="view-settings" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>Settings</h3><p class="muted">Configuration for diagnostics and adapters</p></div></div>
+          <div class="form">
+            <div class="kv">
+              <div class="k">Router Host</div><div class="v" id="settings-router">Private</div>
+              <div class="k">Router Credentials</div><div class="v" id="settings-router-creds">— (local only)</div>
+              <div class="k">Bridge Host</div><div class="v" id="settings-bridge">Private</div>
+              <div class="k">Bridge Port</div><div class="v" id="settings-bridge-port">8080</div>
+              <div class="k">MQTT Host</div><div class="v" id="settings-mqtt">—</div>
+              <div class="k">MQTT Port</div><div class="v" id="settings-mqtt-port">—</div>
+              <div class="k">Smarter Account</div><div class="v" id="settings-smarter">— (optional)</div>
+            </div>
+            <form id="mqtt-form" autocomplete="off">
+              <fieldset disabled id="mqtt-fields">
+                <legend>MQTT availability</legend>
+                <label>Local broker (blank keeps current host; OFF disables) <input id="mqtt_host" maxlength="253"></label>
+                <label>Broker port <input id="mqtt_port" type="number" min="1" max="65535" required></label>
+                <label>Topic prefix <input id="mqtt_topic_prefix" required maxlength="128"></label>
+                <p>Environment overrides are locked. Existing authentication is kept. Manage credentials locally on the server.</p>
+                <button class="btn secondary" id="settings-save-btn">Save</button>
+              </fieldset>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==== ABOUT AND UPDATES ==== -->
+      <section id="view-about" class="view">
+        <div class="panel">
+          <div class="panel-header"><div><h3>About and Updates</h3><p class="muted">Smarter Reborn — Electric Imp Recovery</p></div></div>
+          <div class="prose">
+            <h4>API version</h4><p id="version">Unavailable</p>
+            <h4>Build identifier</h4><p id="build-id">Unavailable</p>
+            <h4>Release Name</h4><p>Electric Imp Recovery</p>
+            <h4>Status</h4><p>Read-only diagnostics — no control commands</p>
+            <h4>Safety</h4><ul>
+              <li>No factory reset, no reflash, no heating/brewing</li>
+              <li>No auth bypass, no credential fabrication</li>
+              <li>No simulated readings as real</li>
+              <li>Clear distinction: verified vs experimental vs unknown</li>
+            </ul>
+            <h4>Incorporated Research</h4><ul>
+              <li>smarter-client 0.2.4 (PyPI, MIT, Firebase/RTDB, Kettle V3 only)</li>
+              <li>Electric Imp BlinkUp protocol (public docs, archived Dev Center)</li>
+              <li>OpenBlinkUp reference encoder and tests (experimental)</li>
+              <li>kbirger/ha-smarter-integration (MIT, archived, issue #91)</li>
+              <li>gtgaute/ha-smartercoffee (Apache-2.0, 1st-gen local protocol)</li>
+              <li>drublin/SmartKettle-ESPHome (GPL-3.0, invasive hardware retrofit)</li>
+              <li>electricimp/BluetoothBlinkUp (MIT, BLE alternative)</li>
+            </ul>
+            <h4>Blockers</h4><ul>
+              <li>Coffee V2 not identified on LAN (no IP/MAC/DHCP evidence)</li>
+              <li>FridgeCam not identified on LAN</li>
+              <li>Router/bridge read-only credentials not provided</li>
+              <li>No verified Smarter V3 cloud/Firebase API</li>
+              <li>HA live install not authorized</li>
+            </ul>
+            <h4>Compatibility</h4><p>Manual install: copy <code>custom_components/smarter_reborn</code> to <code>&lt;HA config&gt;/custom_components/</code>. HACS: custom repository after review.</p>
+            <hr />
+            <p class="muted small">See <code>docs/INSTALL.md</code>, <code>docs/ROLLBACK.md</code>, <code>docs/BLOCKERS.md</code> for full details.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

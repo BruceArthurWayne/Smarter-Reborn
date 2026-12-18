@@ -1,0 +1,11 @@
+**
+!app/
+!app/backend/
+!app/backend/**
+!app/frontend/
+!app/frontend/**
+**/__pycache__
+**/*.pyc
+**/.secrets
+**/.env*
+**/*.db*

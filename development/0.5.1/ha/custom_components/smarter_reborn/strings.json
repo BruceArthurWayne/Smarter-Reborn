@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {"user": {"description": "Enter at least one reserved private IPv4 address. A reply confirms address reachability only.",
+      "data": {"coffee_smc01": "Coffee 2", "kettle_smket01": "iKettle 3", "fridgecam_sfc01": "FridgeCam"}}},
+    "error": {"invalid_address": "Enter distinct private IPv4 addresses for the appliances you want to monitor."},
+    "abort": {"single_instance_allowed": "Use Configure on the existing Smarter Reborn entry."}
+  },
+  "options": {
+    "step": {"init": {"description": "Clear an address to stop polling it.",
+      "data": {"coffee_smc01": "Coffee 2", "kettle_smket01": "iKettle 3", "fridgecam_sfc01": "FridgeCam"}}},
+    "error": {"invalid_address": "Use a different private IPv4 address for each appliance."}
+  }
+}

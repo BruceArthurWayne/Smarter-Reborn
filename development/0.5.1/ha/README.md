@@ -1,0 +1,11 @@
+# Smarter Reborn 0.5.1 · Home Assistant
+
+This is an independent, read-only presence integration. It does not require Smarter, router, broker or Home Assistant credentials. The MQTT publisher in the Umbrel app is an alternative. Do not subscribe to duplicate sources for the same automation.
+
+Back up Home Assistant and its entity registry. Extract `custom_components/smarter_reborn` into the HA configuration directory so the component manifest is directly under that path. If already installed, preserve the old folder separately before replacing it. Restart HA after the approved installation. Open **Settings → Devices & services → Add integration → Smarter Reborn** or use **Configure** on the existing entry. Specify only confirmed reserved addresses, leaving unknown devices blank. Never assign the bridge address to a device behind it.
+
+The same domain, model keys and entity unique ID templates are used for LAN Presence, WiFi Status, Cloud Status and Last Seen. The legacy WiFi Status label describes only an ICMP reply. Cloud status stays unknown. Missing ICMP tools or permissions yield unknown; a missed reply can be due to sleep or ICMP filtering. Last Seen means most recent successful response since reload. No camera, temperature, battery or control entities are created without genuine data.
+
+Verify that HA actually loaded the entry, then check one configured device's presence and last reply timestamp. Compare with router evidence. Confirm the diagnostic export contains counts only. For rollback restore the previous folder and restart without deleting the integration entry or entity registry. HACS metadata is included for future review; no repository was published or HACS installation verified.
+
+For the MQTT alternative configure HA MQTT with discovery enabled on its normal `homeassistant` prefix. The local publisher uses retained configuration, per-device availability, non-retained state and expiry. A missing observation makes the entity unavailable. Hashed MQTT discovery identifiers differ from legacy raw identifiers, so review automation bindings first. TLS certificate verification is required for credentialed brokers. No retained messages are deleted by this package.

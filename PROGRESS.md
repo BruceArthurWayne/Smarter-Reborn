@@ -2,7 +2,9 @@
 
 ## 18 December 2026
 
-The public preview is **v0.2.1** and uses simulated data. The observations below come from a separate Umbrel installation and development investigation. They do not establish hardware support in this repository.
+The **0.5.1 development preview** is in [development/0.5.1](development/0.5.1/README.md). The root Umbrel store entry remains the 0.2.1 simulator. The export contains 148 files. Its SHA-256 is `051fdf8ff04d0fd2c4befcfe6c261d5018f799b5bdb2fcb82bab60d582e77870` before repository documentation edits.
+
+OpenCode reported 12 application and browser tests, 7 deployment tests, 9 Home Assistant checks and 15 BlinkUp tests passing in staging. These results do not establish live integration. The observations below describe the earlier Umbrel installation. Publishing this preview does not update that installation.
 
 ### What the checks showed
 
@@ -18,7 +20,7 @@ The public preview is **v0.2.1** and uses simulated data. The observations below
 
 The previously configured iKettle 3.0 address answered a ping. Its current hardware identity needs a fresh comparison with a trusted record. Smarter Coffee 2nd Generation and FridgeCam remain unidentified. No live appliance control or camera retrieval was verified.
 
-The development investigation reported that an arbitrary responding host with a MAC address could be labelled as a possible appliance. The fix is pending verification. A read-only comparison should satisfy these tests.
+The development investigation reported that an arbitrary responding host with a MAC address could be labelled as a possible appliance. The new comparison logic still needs live verification. A read-only comparison should satisfy these tests.
 
 - A ping and an unfamiliar MAC address leave the host unidentified.
 - A known IP with a different MAC is flagged for review. It must not inherit the previous appliance identity.

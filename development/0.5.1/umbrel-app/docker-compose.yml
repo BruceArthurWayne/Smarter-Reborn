@@ -1,0 +1,30 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: smarter-reborn_server_1
+      APP_PORT: 8080
+
+  server:
+    build:
+      context: ../
+      dockerfile: umbrel-app/Dockerfile
+    image: smarter-reborn:v0.5.1
+    restart: unless-stopped
+    stop_grace_period: 1m
+    # Only the authenticated Umbrel gateway publishes 8371. ARP may be limited on a bridge.
+    environment:
+      - SMARTER_HOST=0.0.0.0
+      - SMARTER_PORT=8080
+      - SMARTER_LAN=${SMARTER_LAN:-}
+      - SMARTER_DB=/data/smarter-reborn.db
+      - SMARTER_POLL_SECONDS=30
+      # Optional MQTT (can also be configured in UI; env overrides DB settings)
+      - SMARTER_MQTT_HOST=${SMARTER_MQTT_HOST:-}
+      - SMARTER_MQTT_PORT=${SMARTER_MQTT_PORT:-}
+      - SMARTER_MQTT_USER=${SMARTER_MQTT_USER:-}
+      - SMARTER_MQTT_PASS=${SMARTER_MQTT_PASS:-}
+      - SMARTER_MQTT_TOPIC_PREFIX=${SMARTER_MQTT_TOPIC_PREFIX:-}
+    volumes:
+      - ${APP_DATA_DIR}/data:/data

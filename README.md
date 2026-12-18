@@ -1,5 +1,13 @@
 # Smarter Reborn
 
+## [0.5.1 development preview](development/0.5.1/README.md)
+
+The latest source includes appliance discovery, a read-only [Home Assistant integration](development/0.5.1/ha/README.md), MQTT, [cloud diagnostics](development/0.5.1/research/README.md) and experimental BlinkUp work. Cloud control, coffee machine enrolment and FridgeCam photo retrieval remain unverified.
+
+**For isolated testing only.** Open [the development folder](development/0.5.1/) and run its tests from there. The deployment launcher and legacy installers are disabled. Publishing this source leaves existing Umbrel installations unchanged.
+
+## Umbrel store version 0.2.1
+
 > **Research project · Still in development**
 >
 > Smarter Reborn explores how to represent kitchen appliances in a local smart home dashboard. The current Umbrel preview uses simulated data only. It cannot connect to or control real appliances.

@@ -1,0 +1,22 @@
+manifestVersion: 1
+id: smarter-reborn
+name: Smarter Reborn
+tagline: Local monitoring for legacy Smarter appliances
+category: home-automation
+version: "0.5.1"
+port: 8371
+description: >-
+  Read-only local address monitoring and clearly separated simulations for iKettle 3,
+  Coffee 2 and FridgeCam. No live appliance controls or cloud registration.
+developer: Smarter Reborn Project
+website: https://github.com/BruceArthurWayne/Smarter-Reborn
+submitter: Local build
+repo: local
+support: local
+gallery: []
+releaseNotes: >-
+  Accessible kitchen dashboard, local still viewer, optional MQTT presence and private recovery diagnostics.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenBlinkUp Dashboard</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f5f7f6;color:#1f2a24} .wrap{max-width:1280px;margin:0 auto;padding:20px}
+.card{background:#fff;border:1px solid #d9e3dd;border-radius:12px;padding:16px;margin-bottom:16px} .row{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1 1 360px}
+label{display:block;font-size:13px;margin-bottom:8px} input,select{width:100%;padding:9px;border:1px solid #ccd8d1;border-radius:8px;box-sizing:border-box}
+button{padding:9px 12px;border-radius:8px;border:1px solid #2f6b4f;background:#2f6b4f;color:#fff;cursor:pointer;margin-right:8px;margin-top:6px}
+button.secondary{background:#fff;color:#2f6b4f} pre{background:#f3f5f4;padding:10px;border-radius:8px;overflow:auto;white-space:pre-wrap;max-height:360px}
+.small{font-size:12px;color:#556} .warn{background:#fff8e6;border:1px solid #f0d48a} .ok{color:#1f6a3a;font-weight:700}.bad{color:#9a2b2b;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.metric{border:1px solid #e1e8e4;border-radius:10px;padding:10px;background:#fafcfa}.metric .k{font-size:12px;color:#667}.metric .v{font-size:16px;font-weight:700}
+</style></head>
+<body><div class="wrap">
+<h1>OpenBlinkUp (Experimental)</h1>
+<div class="card warn"><strong>Status: experimental.</strong> <span class="small">Independent reference encoder + diagnostics. Not verified compatible with Electric Imp/Smarter BlinkUp. No cloud auth bypass. No real enrollment tokens accepted. No credentials logged. No hardware flashed/transmitted by this dashboard.</span></div>
+
+<div class="grid" id="metrics">
+  <div class="metric"><div class="k">Encoder tests</div><div class="v">9/9 passed (software)</div></div>
+  <div class="metric"><div class="k">Protocol validation</div><div class="v" id="m-validate">Not run</div></div>
+  <div class="metric"><div class="k">ESP32 bridge ()</div><div class="v" id="m-bridge">Unknown</div></div>
+  <div class="metric"><div class="k">Appliance connectivity evidence</div><div class="v bad">Not proven</div></div>
+</div>
+
+<div class="row" style="margin-top:16px;">
+  <div class="col card">
+    <h3>ESP32 bridge / network diagnostics</h3>
+    <label>Bridge URL <input id="bridgeUrl" value="" /></label>
+    <label>Target device IP (optional) <input id="targetIp" value="" /></label>
+    <button id="btnBridge">Probe bridge status</button>
+    <button id="btnNet" class="secondary">Network snapshot (ARP/DHCP/ping)</button>
+    <button id="btnDns" class="secondary">DNS checks</button>
+    <button id="btnVectors" class="secondary">Run documented vector checks</button>
+    <pre id="diagOut">No diagnostics run.</pre>
+  </div>
+
+  <div class="col card">
+    <h3>Reference encoder (dummy credentials only for testing)</h3>
+    <label>Frame variant <select id="frameVariant"><option value="patent_tlv">patent_tlv (type+len+data)</option><option value="rsaxvc_string">rsaxvc_string (type+utf8+nul)</option></select></label>
+    <label>CRC variant <select id="crcVariant"><option value="crc16_arc">crc16_arc (0xBB3D for 123456789)</option><option value="crc16_buypass">crc16_buypass</option><option value="crc16_modbus">crc16_modbus</option><option value="crc16_ccitt_false">crc16_ccitt_false</option></select></label>
+    <label>Mode <select id="mode"><option value="binary">binary</option><option value="trilevel">trilevel (clocked, experimental)</option></select></label>
+    <label>Bit order <select id="bitOrder"><option value="msb">msb</option><option value="lsb">lsb</option></select></label>
+    <label>Frame ms <input id="frameMs" type="number" value="33" /></label>
+    <label>SSID (test/local entry) <input id="ssid" value="LAB_TEST_SSID_24G" /></label>
+    <label>Password (local entry; not logged) <input id="password" type="password" value="LAB_TEST_PASSWORD_NOT_REAL" /></label>
+    <label><input id="dummyToken" type="checkbox" checked style="width:auto"> include dummy token placeholder (NOT real enrollment token)</label>
+    <button id="btnEncode">Encode + validate</button>
+    <button id="btnSample" class="secondary">Load safe sample</button>
+    <p class="small">Real enrollment tokens are rejected. This does not transmit to hardware. Use dummy credentials for initial testing.</p>
+    <pre id="encOut">No encode yet.</pre>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col card">
+    <h3>Transmitter status (prototypes)</h3>
+    <pre id="txStatus">Browser transmitter: available (experimental, local file: browser/index.html)
+ESP32 transmitter: source-only prototype (esp32/src/main.cpp) - NOT FLASHED
+Existing bridge firmware at : preserved / not overwritten
+Hardware transmit to real appliance: NOT PERFORMED (approval required)</pre>
+  </div>
+  <div class="col card">
+    <h3>Device inventory / cloud diagnostics (real observations only)</h3>
+    <button id="btnInv">Load inventory</button>
+    <button id="btnReport" class="secondary">Run cloud diagnostic report</button>
+    <p class="small">Coffee is PRIMARY. Unidentified devices remain unknown (no fake IP/MAC assignment).</p>
+    <pre id="devices">No report loaded.</pre>
+  </div>
+</div>
+</div>
+<script>
+async function j(url, opts){ const r=await fetch(url,opts); const t=await r.text(); try{return JSON.parse(t);}catch{return {raw:t,status:r.status};} }
+const out = (id, v)=>document.getElementById(id).textContent = typeof v==='string'?v:JSON.stringify(v,null,2);
+document.getElementById('btnBridge').onclick=async()=>{ const d=await j('/api/bridge/status'); out('diagOut', d); document.getElementById('m-bridge').textContent = d.ok ? 'Reachable/API ok' : 'Probe failed (see details)'; };
+document.getElementById('btnNet').onclick=async()=>{ const ip=encodeURIComponent(document.getElementById('targetIp').value.trim()); out('diagOut', await j('/api/network/snapshot?ip='+ip)); };
+document.getElementById('btnDns').onclick=async()=>{ out('diagOut', await j('/api/dns/check')); };
+document.getElementById('btnVectors').onclick=async()=>{ const d=await j('/api/validate/vectors'); out('diagOut', d); document.getElementById('m-validate').textContent = d.ok ? 'Documented vectors passed' : 'Vector check failed'; };
+document.getElementById('btnSample').onclick=async()=>{ const d=await j('/api/encode/sample'); out('encOut', d); if(d.validation) document.getElementById('m-validate').textContent = d.validation.ok ? 'Sample frame valid (structure+CRC)' : 'Sample invalid'; };
+document.getElementById('btnEncode').onclick=async()=>{
+  const body={frame_variant:document.getElementById('frameVariant').value, crc_variant:document.getElementById('crcVariant').value, mode:document.getElementById('mode').value, bit_order:document.getElementById('bitOrder').value, frame_ms:parseInt(document.getElementById('frameMs').value||'33',10), ssid:document.getElementById('ssid').value, password:document.getElementById('password').value, include_dummy_token:document.getElementById('dummyToken').checked};
+  const d = await j('/api/encode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  out('encOut', d);
+  if(d.validation) document.getElementById('m-validate').textContent = d.validation.ok ? 'Frame valid (structure+CRC)' : 'Frame invalid';
+};
+document.getElementById('btnInv').onclick=async()=>{ out('devices', await j('/api/inventory')); };
+document.getElementById('btnReport').onclick=async()=>{ out('devices', await j('/api/diagnostics/report')); };
+</script></body></html>

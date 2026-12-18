@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kitchen · Smarter Reborn</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/kitchen.css">
+  <script defer src="/kitchen.js"></script>
+  <script defer src="/snapshot.js"></script>
+</head>
+<body>
+<a class="skip" href="#title">Skip to content</a>
+<aside>
+  <strong class="brand"><span aria-hidden="true">S</span> Smarter Reborn</strong>
+  <nav aria-label="Kitchen">
+    <a href="#home">Home</a><a href="#ikettle">iKettle</a><a href="#coffee">Coffee machine</a><a href="#fridgecam">FridgeCam</a>
+    <small>Connections</small>
+    <a href="#setup">Device setup</a><a href="#blinkup">Electric Imp &amp; BlinkUp</a>
+    <a href="#cloud">Cloud diagnostics</a><a href="#assistant">Home Assistant</a>
+    <small>Support</small>
+    <a href="#recovery">Recovery centre</a><a href="#research">Research centre</a>
+    <a href="#health">System health</a><a href="#settings">Settings</a><a href="#about">About</a>
+  </nav>
+</aside>
+<main>
+  <header><span id="service" role="status">Checking local service…</span><button id="refresh">Refresh</button></header>
+  <h1 tabindex="-1" id="title">My kitchen</h1>
+  <p role="alert" id="error"></p>
+  <noscript>Enable JavaScript to check your local service and open device pages.</noscript>
+  <section id="home">
+    <p>Check your appliances or try a simulation. Physical controls are locked.</p>
+    <div class="tiles" id="tiles"></div>
+    <article class="guide"><div><h2>Connecting an appliance?</h2><p>Find out what you can check without resetting your device.</p></div><a href="#setup">Start setup →</a></article>
+  </section>
+  <section hidden id="ikettle"></section><section hidden id="coffee"></section><section hidden id="fridgecam"></section>
+  <section hidden id="setup">
+    <article><h2>1. Choose your appliance</h2>
+      <label>Model<select id="model"><option value="ikettle">iKettle 3</option><option value="coffee">Coffee 2</option><option value="fridgecam">FridgeCam</option></select></label>
+      <label>Previously linked in the official app?<select id="linked"><option>Unsure</option><option>Yes</option><option>No</option></select></label>
+      <button id="check">Check saved observations</button>
+    </article>
+    <article id="advice" hidden><h2>2. Review connection</h2><p id="finding" role="status"></p><a href="#blinkup">3. Check registration requirements →</a></article>
+    <article><h2>Identify an appliance</h2>
+      <p>Compare the device label with the current router lease or bridge client list, one appliance at a time. Keep addresses private. An old lease or an Electric Imp prefix alone cannot identify a model.</p>
+      <button id="listen">Listen for announcements for 5 seconds</button>
+      <p id="observations" role="status"></p>
+      <p>Uses the server’s neighbour table and passive mDNS and SSDP. A container bridge can hide these announcements.</p>
+    </article>
+    <article><details><summary>Optional: monitor a reserved address</summary>
+      <p>Only use an address you verified in your router for the selected appliance. Saving starts periodic local network checks and, if configured, MQTT presence updates. No commands or registration requests are sent. Existing addresses are protected.</p>
+      <form id="monitor" autocomplete="off">
+        <label>Private IPv4 address <input id="address" type="password" inputmode="decimal" autocomplete="off" required maxlength="15"></label>
+        <button>Save and start monitoring</button><output aria-live="polite"></output>
+      </form>
+    </details></article>
+  </section>
+  <section hidden id="blinkup"><article><h2>Registration required for cloud access</h2>
+    <p>Existing registration is unknown. BlinkUp can configure Wi-Fi on compatible hardware. It cannot release a device from a production account. Leave existing connections intact.</p>
+    <button id="reference">Show LED guidance</button><p id="led" role="status"></p>
+    <p>No credentials, optical flashes or enrolment requests are used here.</p></article></section>
+  <section hidden id="cloud"><article><h2>Public service checks</h2>
+    <p>This optional check contacts Smarter, Google including Firebase, and Electric Imp over HTTPS. Only the public Electric Imp status feed reports service health. Account access, the Smarter backend and appliance delivery remain unverified.</p>
+    <button id="tls">Check public endpoints</button><p id="hosts" role="status"></p></article></section>
+  <section hidden id="assistant"><article><h2>Read-only monitoring</h2><p id="broker">Checking MQTT…</p>
+    <p>For direct monitoring, back up Home Assistant and install the reviewed component from ha/custom_components/smarter_reborn. Add Smarter Reborn in Devices &amp; services. Use reserved local addresses. Presence describes an address reply.</p>
+    <p>MQTT discovery is an alternative for a trusted local broker. Simulations never publish.</p>
+    <a href="/advanced.html#settings">Manage local MQTT settings →</a></article></section>
+  <section hidden id="recovery"><article><h2>Keep your existing pairing</h2>
+    <ol><li>Keep the original app and its data. Avoid signing out or resetting.</li><li>Check the router’s client list privately and compare it with your saved device.</li><li>Check the date of the last actual reading. Old values can survive a service outage.</li><li>Ask Smarter for a supported service restoration or a formal production release request to Electric Imp.</li></ol>
+    <a href="#setup">Review saved evidence →</a></article></section>
+  <section hidden id="research"><article><h2>What we know</h2>
+    <p>Electric Imp’s response to an iKettle 3 owner requires a formal request from Smarter. The archived Home Assistant client depended on vendor services. Older iBrew support does not confirm a local interface for these models.</p>
+    <p>Original FridgeCam snapshot delivery remains unverified. See RECOVERY.md for evidence and limitations.</p>
+    <a href="https://forums.electricimp.com/t/6967/2" rel="noreferrer">Read Electric Imp’s reply (external) ↗</a></article></section>
+  <section hidden id="health"><article><h2>Local backend</h2><p id="health-result" role="status"></p>
+    <p>Umbrel gateway: 8371 · Backend listening port: <span id="listener">unknown</span>.</p>
+    <h2>Feature status</h2>
+    <p>Working locally: dashboard, simulations, manual still viewer and database checks.</p>
+    <p>Experimental: network identification, MQTT presence and cloud endpoint checks. Appliance identity requires independent evidence.</p>
+    <p>Unsupported: live heating, brewing, original camera retrieval, vendor registration and optical BlinkUp.</p>
+    <a href="/advanced.html#discovery">Advanced local diagnostics and logs →</a></article></section>
+  <section hidden id="settings"><article><h2>Display on this browser</h2>
+    <label>Theme<select id="theme"><option value="auto">Use system theme</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">High contrast</option></select></label>
+    <label>Text size<select id="size"><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label>
+    <p>Motion follows your system preference. No flashing setup screens are used.</p></article></section>
+  <section hidden id="about"><article><h2>Smarter Reborn <span id="build-id">Backend unverified</span></h2><p>Independent community software for preserving original kitchen appliances. Read-only diagnostics and separate simulations. No vendor affiliation.</p></article></section>
+</main>
+</body></html>
