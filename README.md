@@ -1,5 +1,9 @@
 # Smarter Reborn
 
+> **Research project · Still in development**
+>
+> Smarter Reborn explores how to represent kitchen appliances in a local smart home dashboard. The current Umbrel preview uses simulated data only. It cannot connect to or control real appliances.
+
 **0.2.1 · Umbrel simulation preview** for [BruceArthurWayne/Smarter-Reborn](https://github.com/BruceArthurWayne/Smarter-Reborn). Independent community project, unaffiliated with Smarter.
 
 ## Umbrel app
